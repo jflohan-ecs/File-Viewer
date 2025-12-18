@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExperienceProfileSchema, ExperienceProfile } from "@/lib/mock-agent";
 import { Shell } from "@/components/layout/shell";
-import { ArrowRight, Sparkles, Upload, FileText, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { ArrowRight, Sparkles, Upload, FileText, CheckCircle2, Loader2, AlertCircle, Mic, MicOff } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -18,6 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 type Step = "upload" | "analyzing" | "refine";
 
@@ -25,6 +27,7 @@ export default function SetupPage() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState<Step>("upload");
   const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [enableVoice, setEnableVoice] = useState(false);
 
   const form = useForm<ExperienceProfile>({
     resolver: zodResolver(ExperienceProfileSchema),
@@ -69,6 +72,8 @@ export default function SetupPage() {
 
   function onSubmit(data: ExperienceProfile) {
     localStorage.setItem("profound_profile", JSON.stringify(data));
+    // Persist voice preference
+    localStorage.setItem("profound_voice_enabled", String(enableVoice));
     setLocation("/session");
   }
 
@@ -283,6 +288,17 @@ export default function SetupPage() {
                               <FormMessage />
                             </FormItem>
                           )}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between p-4 rounded-lg bg-card border border-border">
+                        <div className="space-y-1">
+                          <Label className="text-sm font-medium">Voice Interaction Mode</Label>
+                          <p className="text-xs text-muted-foreground">Have the agent ask questions verbally instead of just text.</p>
+                        </div>
+                        <Switch 
+                          checked={enableVoice}
+                          onCheckedChange={setEnableVoice}
                         />
                       </div>
 
